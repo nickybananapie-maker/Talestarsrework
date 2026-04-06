@@ -43,6 +43,8 @@
 	<array/>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<key>CADisableMinimumFrameDuration</key>
+	<true/>
 	<key>CFBundleIdentifier</key>
 	<string>com.supercell.laser</string>
 	<key>UIDeviceFamily</key>

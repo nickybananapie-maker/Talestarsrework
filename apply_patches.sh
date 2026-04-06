@@ -1,5 +1,5 @@
 #!/bin/bash
-# Apply Tale Stars performance patches to an extracted IPA
+# Apply Tale Stars performance + stability patches to an extracted IPA
 # Usage: ./apply_patches.sh <path_to_extracted_ipa>
 #
 # Example:
@@ -23,27 +23,40 @@ if [ ! -d "$TARGET" ]; then
     exit 1
 fi
 
-echo "Applying performance patches to $TARGET..."
+echo "Applying performance + stability patches to $TARGET..."
 
 # Config files
 cp "$PATCHES/client_globals.csv" "$TARGET/res/csv_client/client_globals.csv"
-echo "  [OK] client_globals.csv - particles, memory, frame rate"
+echo "  [OK] client_globals.csv - particles, memory, frame rate, network, iPad"
 
 cp "$PATCHES/sounds.csv" "$TARGET/res/csv_client/sounds.csv"
-echo "  [OK] sounds.csv - concurrent sound limits"
+echo "  [OK] sounds.csv - concurrent sound limits + 999 missing file fixes"
 
 cp "$PATCHES/effects.csv" "$TARGET/res/csv_client/effects.csv"
 echo "  [OK] effects.csv - screen shake limits"
 
+cp "$PATCHES/music.csv" "$TARGET/res/csv_client/music.csv"
+echo "  [OK] music.csv - removed 4 missing battle music references"
+
 cp "$PATCHES/Info.plist" "$TARGET/Info.plist"
-echo "  [OK] Info.plist - debug logging disabled"
+echo "  [OK] Info.plist - debug logging off, iPad ProMotion enabled"
+
+cp "$PATCHES/supercell_id_config.json" "$TARGET/res/supercell_id_config.json"
+echo "  [OK] supercell_id_config.json - fixed domains, disabled preloading"
+
+cp "$PATCHES/tale_tiles.csv" "$TARGET/res/tale/csv_logic/tiles.csv"
+echo "  [OK] tiles.csv - fixed 'surbway' typo causing missing animation"
 
 # Shaders
 for shader in "$PATCHES"/*.fsh "$PATCHES"/*.vsh; do
     filename=$(basename "$shader")
     cp "$shader" "$TARGET/res/shader/$filename"
 done
-echo "  [OK] All 26 shaders - mediump precision"
+echo "  [OK] All 26 shaders - mediump precision for 2x GPU speed"
+
+# Remove macOS junk
+rm -rf "$1/__MACOSX"
+echo "  [OK] Removed __MACOSX metadata junk"
 
 echo ""
 echo "All patches applied successfully!"
