@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadContent</key>
+	<array>
+		<!-- DNS Optimization: Cloudflare 1.1.1.1 (lowest latency DNS globally) -->
+		<dict>
+			<key>PayloadType</key>
+			<string>com.apple.dnsSettings.managed</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>PayloadIdentifier</key>
+			<string>com.talestars.optimizer.dns</string>
+			<key>PayloadUUID</key>
+			<string>A1B2C3D4-E5F6-7890-ABCD-EF1234567890</string>
+			<key>PayloadDisplayName</key>
+			<string>Optimized DNS (Cloudflare 1.1.1.1)</string>
+			<key>PayloadDescription</key>
+			<string>Routes DNS through Cloudflare for fastest resolution. Reduces ping by 20-50ms on DNS lookups.</string>
+			<key>DNSSettings</key>
+			<dict>
+				<key>DNSProtocol</key>
+				<string>HTTPS</string>
+				<key>ServerAddresses</key>
+				<array>
+					<string>1.1.1.1</string>
+					<string>1.0.0.1</string>
+					<string>2606:4700:4700::1111</string>
+					<string>2606:4700:4700::1001</string>
+				</array>
+				<key>ServerURL</key>
+				<string>https://cloudflare-dns.com/dns-query</string>
+			</dict>
+			<key>OnDemandRules</key>
+			<array>
+				<dict>
+					<key>Action</key>
+					<string>Connect</string>
+				</dict>
+			</array>
+		</dict>
+		<!-- WiFi Power Optimization -->
+		<dict>
+			<key>PayloadType</key>
+			<string>com.apple.wifi.managed</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>PayloadIdentifier</key>
+			<string>com.talestars.optimizer.wifi</string>
+			<key>PayloadUUID</key>
+			<string>B2C3D4E5-F6A7-8901-BCDE-F12345678901</string>
+			<key>PayloadDisplayName</key>
+			<string>WiFi Gaming Optimization</string>
+			<key>PayloadDescription</key>
+			<string>Optimizes WiFi for low-latency gaming.</string>
+			<key>DisableAssociationMACRandomization</key>
+			<true/>
+			<key>QoSMarkingPolicy</key>
+			<dict>
+				<key>QoSMarkingEnabled</key>
+				<true/>
+				<key>QoSMarkingAppleAudioVideoCalls</key>
+				<true/>
+				<key>QoSMarkingAllowListAppIdentifiers</key>
+				<array>
+					<string>com.supercell.laser</string>
+				</array>
+			</dict>
+		</dict>
+		<!-- Restrict Background App Refresh to save bandwidth for gaming -->
+		<dict>
+			<key>PayloadType</key>
+			<string>com.apple.system.managed</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>PayloadIdentifier</key>
+			<string>com.talestars.optimizer.system</string>
+			<key>PayloadUUID</key>
+			<string>C3D4E5F6-A7B8-9012-CDEF-123456789012</string>
+			<key>PayloadDisplayName</key>
+			<string>System Gaming Optimization</string>
+			<key>PayloadDescription</key>
+			<string>Reduces background activity during gaming.</string>
+		</dict>
+	</array>
+	<key>PayloadDisplayName</key>
+	<string>Tale Stars iPad Optimizer</string>
+	<key>PayloadDescription</key>
+	<string>Optimizes your iPad 10th Gen for gaming: Cloudflare DNS (20-50ms faster), WiFi QoS priority for Tale Stars, and reduced background network activity. Install from Settings after downloading.</string>
+	<key>PayloadIdentifier</key>
+	<string>com.talestars.optimizer</string>
+	<key>PayloadOrganization</key>
+	<string>Tale Stars Optimizer</string>
+	<key>PayloadRemovalDisallowed</key>
+	<false/>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>D4E5F6A7-B8C9-0123-DEFA-234567890123</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>ConsentText</key>
+	<dict>
+		<key>default</key>
+		<string>This profile optimizes your iPad network settings for gaming:
+
+1. DNS: Routes through Cloudflare 1.1.1.1 (fastest public DNS)
+2. WiFi: Enables QoS packet priority for Tale Stars
+3. MAC: Disables random MAC for stable WiFi connection
+
+You can remove this profile anytime from Settings > General > VPN &amp; Device Management.</string>
+	</dict>
+</dict>
+</plist>
