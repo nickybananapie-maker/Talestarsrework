@@ -45,7 +45,19 @@ cp "$PATCHES/supercell_id_config.json" "$TARGET/res/supercell_id_config.json"
 echo "  [OK] supercell_id_config.json - fixed domains, disabled preloading"
 
 cp "$PATCHES/tale_tiles.csv" "$TARGET/res/tale/csv_logic/tiles.csv"
-echo "  [OK] tiles.csv - fixed 'surbway' typo causing missing animation"
+echo "  [OK] tale/tiles.csv - fixed 'surbway' typo causing missing animation"
+
+cp "$PATCHES/tiles_root.csv" "$TARGET/res/csv_logic/tiles.csv"
+echo "  [OK] csv_logic/tiles.csv - fixed 'surbway' typo (dup CSV)"
+
+cp "$PATCHES/projectiles_skin_root.csv" "$TARGET/res/csv_logic/projectiles_skin.csv"
+echo "  [OK] csv_logic/projectiles_skin.csv - fixed 'surbway' typo"
+
+cp "$PATCHES/projectiles_skin_tale.csv" "$TARGET/res/tale/csv_logic/projectiles_skin.csv"
+echo "  [OK] tale/projectiles_skin.csv - fixed 'surbway' typo"
+
+cp "$PATCHES/area_effects_root.csv" "$TARGET/res/csv_logic/area_effects.csv"
+echo "  [OK] csv_logic/area_effects.csv - fixed 'surbway' typo"
 
 # Shaders
 for shader in "$PATCHES"/*.fsh "$PATCHES"/*.vsh; do

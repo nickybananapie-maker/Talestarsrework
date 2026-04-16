@@ -1,0 +1,4 @@
+ext/
+*.ipa
+__MACOSX/
+.DS_Store

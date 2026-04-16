@@ -152,11 +152,38 @@ The game was experiencing severe lag, frequent crashes, and instability especial
 
 ---
 
-## FILES MODIFIED (37 total)
+---
+
+## ROUND 2 FIXES (deep scan)
+
+### 25. 12 More Missing Music Files Fixed
+**File:** `music.csv`
+- Disabled 12 additional music references pointing to files that don't exist:
+  - `cny_ingame_02`, `ingame_poco_track_02`, `military_lase_tag_ingame_02/03`
+  - `love_swamp_menu_02`, `toy_story_menu_buzz_01`, `jae_love_menu_01`
+  - `sybo_subway_rio/ny/berlin/tokyo_theme`, `glowbert_menu_02`
+
+### 26. Missing SFX File Fixed
+**File:** `sounds.csv`
+- `brawl_end_season_promoted_01.ogg` was missing - now points to `sfx/dummy.ogg` at volume 0
+
+### 27. "surbway" Typo Fixed Across 5 Files (CRITICAL)
+**Files:** `effects.csv`, `csv_logic/tiles.csv`, `tale/csv_logic/tiles.csv`, `csv_logic/projectiles_skin.csv`, `tale/csv_logic/projectiles_skin.csv`, `csv_logic/area_effects.csv`
+- The typo was in effect names AND in everything referencing those effects
+- Earlier "fix" in tiles.csv alone was incomplete: tiles referenced `subway_hurdle_idle` but effects.csv still had `surbway_hurdle_idle` so the ref was broken
+- Renamed all effect definitions and references uniformly to `subway_hurdle_*`
+- Fixes OutOfLineWall, OutOfLineWall_lvl3 tiles + EndOfLineProjectile + OutOfLineArea
+
+---
+
+## FILES MODIFIED (42 total)
 - `res/csv_client/client_globals.csv` - 15+ settings changed
 - `res/csv_client/sounds.csv` - 1297 entries fixed (298 capped + 999 missing files)
 - `res/csv_client/effects.csv` - 618 screen shake values capped
-- `res/csv_client/music.csv` - 5 missing file references fixed
+- `res/csv_client/music.csv` - 17 missing file references fixed (5 originally + 12 new)
+- `res/csv_logic/tiles.csv` + `res/tale/csv_logic/tiles.csv` - surbway typo fixed in both
+- `res/csv_logic/projectiles_skin.csv` + `res/tale/csv_logic/projectiles_skin.csv` - surbway typo fixed
+- `res/csv_logic/area_effects.csv` - surbway typo fixed
 - `res/shader/*.fsh` (13 files) - mediump precision
 - `res/shader/*.vsh` (13 files) - mediump precision
 - `res/supercell_id_config.json` - preloading + domains fixed

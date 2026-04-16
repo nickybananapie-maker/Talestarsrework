@@ -6487,7 +6487,7 @@
 "brawl_new_season_jingle_01","sfx/brawl_new_season_jingle_01.ogg",,70,70,100,100,1,6,100,,,,,,,,,,"sfx_brawl_new_season_jingle_01"
 "club_league_weekly_comp_event_board_green_check_01","sfx/club_league_weekly_comp_event_board_green_check_01.ogg",,70,70,100,100,1,6,100,,,,,,,,,,"sfx_club_league_weekly_comp_event_board_green_check_01"
 "brawl_item_appear_misc_01","sfx/brawl_item_appear_misc_01.ogg",,70,70,100,100,1,6,100,,,,,,,,,,"sfx_brawl_item_appear_misc_01"
-"brawl_end_season_promoted_01","sfx/brawl_end_season_promoted_01.ogg",,70,70,100,100,1,6,100,,,,,,,,,,"sfx_brawl_end_season_promoted_01"
+"brawl_end_season_promoted_01","sfx/dummy.ogg",,0,0,100,100,1,6,100,,,,,,,,,,"sfx_brawl_end_season_promoted_01"
 "russ_heal_boost_power","sfx/russ_heal_boost_power_01.ogg",,20,40,100,100,2,1,500,,,,,,,,,,
 "diva_reload","sfx/diva_reload_01.ogg",,20,20,100,100,2,1,100,,,,,,,,,,
 "Grom_Atk","sfx/grom_atk_sfx_01.ogg",,40,60,95,105,1,3,200,,,,,,,,,,
