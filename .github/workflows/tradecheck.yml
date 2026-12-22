@@ -17,11 +17,12 @@ defaults:
     working-directory: TradeCheck
 
 jobs:
-  # One job, because GitHub's Macs are scarce and each job has to wait for its own.
+  # One job on an Intel Mac. GitHub often has no Apple silicon Macs free and cancels
+  # jobs that wait 15 minutes. The app itself is still built for iPhone and iPad.
   # The installable app comes before the screenshots, so it's saved first.
   build:
-    runs-on: macos-15
-    timeout-minutes: 45
+    runs-on: macos-15-intel
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - run: swift test --package-path Kit
@@ -41,7 +42,7 @@ jobs:
       - name: Build for the simulator
         run: |
           xcodebuild build -project TradeCheck.xcodeproj -scheme TradeCheck -configuration Debug \
-            -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=arm64 CODE_SIGNING_ALLOWED=NO -quiet
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS="$(uname -m)" CODE_SIGNING_ALLOWED=NO -quiet
       - name: Take screenshots of the sample account
         run: |
           device=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print(next(d['udid'] for r in json.load(sys.stdin)['devices'].values() for d in r if d['name'].startswith('iPhone')))")
