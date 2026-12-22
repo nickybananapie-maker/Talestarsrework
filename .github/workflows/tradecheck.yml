@@ -1,0 +1,70 @@
+name: TradeCheck
+
+on:
+  push:
+    paths: ["TradeCheck/**", ".github/workflows/tradecheck.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tradecheck-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: TradeCheck
+
+jobs:
+  # One job on an Intel Mac. GitHub often has no Apple silicon Macs free and cancels
+  # jobs that wait 15 minutes. The app itself is still built for iPhone and iPad.
+  # The installable app comes before the screenshots, so it's saved first.
+  build:
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test --package-path Kit
+      - run: which xcodegen || brew install xcodegen
+      - run: xcodegen generate
+      - name: Build an unsigned app
+        run: |
+          xcodebuild build -project TradeCheck.xcodeproj -scheme TradeCheck -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet
+          mkdir -p build/Payload
+          cp -R build/Build/Products/Release-iphoneos/TradeCheck.app build/Payload/
+          cd build && zip -qry TradeCheck.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TradeCheck-ipa
+          path: TradeCheck/build/TradeCheck.ipa
+      - name: Build for the simulator
+        run: |
+          xcodebuild build -project TradeCheck.xcodeproj -scheme TradeCheck -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS="$(uname -m)" CODE_SIGNING_ALLOWED=NO -quiet
+      - name: Take screenshots of the sample account
+        run: |
+          device=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print(next(d['udid'] for r in json.load(sys.stdin)['devices'].values() for d in r if d['name'].startswith('iPhone')))")
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" build/Build/Products/Debug-iphonesimulator/TradeCheck.app
+          mkdir -p build/screenshots
+          shoot() {
+            name=$1; shift
+            xcrun simctl launch --terminate-running-process "$device" com.tradecheck.app "$@"
+            sleep 6
+            xcrun simctl io "$device" screenshot "build/screenshots/$name.png"
+          }
+          shoot warmup
+          shoot connect
+          shoot trades -sample YES
+          shoot trade -sample YES -startTrade KXHIGHNY-S1-T44
+          shoot record -sample YES -startTab record
+          shoot settings -sample YES -startTab settings
+          xcrun simctl ui "$device" appearance dark
+          shoot trades-dark -sample YES
+          rm build/screenshots/warmup.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TradeCheck-screenshots
+          path: TradeCheck/build/screenshots
