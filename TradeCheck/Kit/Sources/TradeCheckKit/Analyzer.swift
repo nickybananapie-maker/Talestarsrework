@@ -82,7 +82,8 @@ public struct Trade: Sendable, Equatable, Identifiable {
     public var isOrder: Bool { if case .order = kind { return true } else { return false } }
     public var eventTicker: String { market?.eventTicker ?? ticker }
     public var series: String { event?.seriesTicker ?? Series.ticker(fromEvent: eventTicker) }
-    public var title: String { market?.title ?? event?.title ?? ticker }
+    /// The event's title first: a market's own title can be as vague as "Game ends in a tie".
+    public var title: String { event?.title ?? market?.title ?? ticker }
 }
 
 /// Limits you can change in Settings.
@@ -105,7 +106,8 @@ public struct Assessment: Sendable, Equatable, Identifiable {
     public let marketChance: Double?
     /// Per contract, after fees, if you sold right now. Positions only.
     public let sellNow: Double?
-    /// Profit or loss if you sold everything right now. Positions only.
+    /// Total result on this market if you sold everything right now, counting
+    /// earlier sales and all fees. Positions only.
     public let profitNow: Double?
     /// Your side needs to win more often than this for the trade to be worth it.
     public let breakEven: Double?
@@ -240,7 +242,8 @@ public struct Analyzer: Sendable {
 
         return Assessment(
             trade: trade, verdict: verdict(findings), findings: sorted(findings), marketChance: chance,
-            sellNow: sellNow, profitNow: sellNow.map { $0 * position.count - position.cost },
+            sellNow: sellNow,
+            profitNow: sellNow.map { $0 * position.count - position.cost + position.realized - position.feesPaid },
             breakEven: sellNow)
     }
 

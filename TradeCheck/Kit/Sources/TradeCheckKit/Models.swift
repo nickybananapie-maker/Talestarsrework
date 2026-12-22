@@ -82,9 +82,11 @@ public struct Position: Decodable, Sendable, Equatable {
     public let ticker: String
     /// Positive is YES contracts, negative is NO contracts.
     public let signedCount: Double
-    /// What the contracts you still hold cost you.
+    /// What the contracts you still hold cost you, before fees.
     public let cost: Double
     public let feesPaid: Double
+    /// Profit already locked in on this market by earlier sales, before fees.
+    public let realized: Double
 
     public var side: Side { signedCount >= 0 ? .yes : .no }
     public var count: Double { abs(signedCount) }
@@ -93,6 +95,7 @@ public struct Position: Decodable, Sendable, Equatable {
     enum CodingKeys: String, CodingKey {
         case ticker, position = "position_fp"
         case exposure = "market_exposure_dollars", fees = "fees_paid_dollars"
+        case realized = "realized_pnl_dollars"
     }
 
     public init(from decoder: Decoder) throws {
@@ -101,13 +104,15 @@ public struct Position: Decodable, Sendable, Equatable {
         signedCount = try c.fixed(.position)
         cost = abs(try c.fixed(.exposure))
         feesPaid = try c.fixedIfPresent(.fees) ?? 0
+        realized = try c.fixedIfPresent(.realized) ?? 0
     }
 
-    public init(ticker: String, signedCount: Double, cost: Double, feesPaid: Double = 0) {
+    public init(ticker: String, signedCount: Double, cost: Double, feesPaid: Double = 0, realized: Double = 0) {
         self.ticker = ticker
         self.signedCount = signedCount
         self.cost = cost
         self.feesPaid = feesPaid
+        self.realized = realized
     }
 }
 
@@ -245,19 +250,22 @@ public struct Event: Decodable, Sendable, Equatable {
     public let ticker: String
     public let seriesTicker: String
     public let title: String
+    /// Often a short name with the date, like "NE vs NYJ (Dec 27)".
+    public let subtitle: String?
     public let feeType: String?
     public let feeMultiplier: Double?
 
     enum CodingKeys: String, CodingKey {
-        case ticker = "event_ticker", seriesTicker = "series_ticker", title
+        case ticker = "event_ticker", seriesTicker = "series_ticker", title, subtitle = "sub_title"
         case feeType = "fee_type_override", feeMultiplier = "fee_multiplier_override"
     }
 
-    public init(ticker: String, seriesTicker: String, title: String,
+    public init(ticker: String, seriesTicker: String, title: String, subtitle: String? = nil,
                 feeType: String? = nil, feeMultiplier: Double? = nil) {
         self.ticker = ticker
         self.seriesTicker = seriesTicker
         self.title = title
+        self.subtitle = subtitle
         self.feeType = feeType
         self.feeMultiplier = feeMultiplier
     }

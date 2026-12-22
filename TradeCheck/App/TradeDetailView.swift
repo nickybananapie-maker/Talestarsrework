@@ -44,6 +44,9 @@ struct TradeDetailView: View {
                     .font(.title2.bold())
                     .foregroundStyle(assessment.verdict.color)
                 Text(assessment.trade.title).font(.headline)
+                if let subtitle = assessment.trade.event?.subtitle, !subtitle.isEmpty {
+                    Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
+                }
                 Text("\(assessment.trade.pick), \(number(assessment.trade.count)) contracts")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
@@ -77,7 +80,7 @@ struct TradeDetailView: View {
             row(assessment.trade.isOrder ? "Your price" : "You paid", cents(assessment.trade.price))
             if let chance = assessment.marketChance { row("Market's chance", percent(chance)) }
             if let sellNow = assessment.sellNow { row("Sell now, after fees", cents(sellNow)) }
-            if let profit = assessment.profitNow { row("Result if you sell now", signedDollars(profit)) }
+            if let profit = assessment.profitNow { row("Total if you sell now", signedDollars(profit)) }
             if assessment.trade.isOrder, let breakEven = assessment.breakEven {
                 row("Has to win", "\(percent(breakEven)) of the time")
             }
@@ -156,7 +159,7 @@ struct TradeDetailView: View {
         }
         guard let bid = trade.market?.bid(trade.side), let sellNow = assessment.sellNow, let profit = assessment.profitNow
         else { return "Sell this trade?" }
-        return "Sell all \(number(trade.count)) \(trade.pick) at \(cents(bid)) or better? You'd get about \(dollars(sellNow * trade.count)) after fees, for a total of \(signedDollars(profit)). This can't be undone."
+        return "Sell all \(number(trade.count)) \(trade.pick) at \(cents(bid)) or better? You'd get about \(dollars(sellNow * trade.count)) after fees, leaving you at \(signedDollars(profit)) on this market. This can't be undone."
     }
 
     private func remove(_ assessment: Assessment) {

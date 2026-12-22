@@ -61,8 +61,8 @@ public struct TrackRecord: Sendable, Equatable {
     public let overall: RecordLine
     public let bySeries: [String: RecordLine]
     public let byPrice: [String: RecordLine]
-    /// Settled markets left out because both sides were traded, which means the
-    /// bet was closed or hedged early and its result isn't a clean win or loss.
+    /// Settled markets left out because you held both sides or nothing at the
+    /// end. The bet was closed or hedged early, so it isn't a clean win or loss.
     public let closedEarly: Int
 
     public init(settlements: [Settlement]) {
@@ -76,12 +76,12 @@ public struct TrackRecord: Sendable, Equatable {
             switch (item.yesCount > 0, item.noCount > 0) {
             case (true, false): side = .yes
             case (false, true): side = .no
-            case (true, true): closedEarly += 1; continue
-            case (false, false): continue
+            case (true, true), (false, false): closedEarly += 1; continue
             }
             let count = side == .yes ? item.yesCount : item.noCount
             let cost = side == .yes ? item.yesCost : item.noCost
-            guard cost > 0 else { continue }
+            // A cost over $1 a contract means it includes contracts sold before the result.
+            guard cost > 0, cost <= count else { closedEarly += 1; continue }
             let bet = Bet(eventTicker: item.eventTicker, series: Series.ticker(fromEvent: item.eventTicker),
                           side: side, count: count, cost: cost,
                           profit: item.revenue - cost - item.fees)

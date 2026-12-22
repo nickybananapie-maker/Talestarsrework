@@ -41,16 +41,22 @@ final class AnalyzerTests: XCTestCase {
         let result = assess(position(10, paid: 0.46, market(bid: 0.21, ask: 0.23)))
         XCTAssertEqual(result.verdict, .bad)
         XCTAssertEqual(result.findings.first?.kind, .marketMove)
-        // Sell at 21¢ less a 12¢ fee on ten contracts, against $4.60 paid.
-        XCTAssertEqual(result.sellNow!, 0.198, accuracy: 1e-9)
-        XCTAssertEqual(result.profitNow!, 1.98 - 4.60, accuracy: 1e-9)
+        // Sell at 21¢ less an 11.62¢ fee on ten contracts, against $4.60 paid.
+        XCTAssertEqual(result.sellNow!, 0.19838, accuracy: 1e-9)
+        XCTAssertEqual(result.profitNow!, 1.9838 - 4.60, accuracy: 1e-9)
+    }
+
+    func testResultCountsEarlierSalesAndFeesAlreadyPaid() {
+        let m = market(bid: 0.21, ask: 0.23)
+        let trade = Trade(kind: .position(Position(ticker: m.ticker, signedCount: 10, cost: 4.60, feesPaid: 0.30, realized: 1)), market: m)
+        XCTAssertEqual(assess(trade).profitNow!, 1.9838 - 4.60 + 1 - 0.30, accuracy: 1e-9)
     }
 
     func testNoSidePositionReadsPricesFromTheNoSide() {
         // YES went from about 45¢ to 65¢, so NO bought at 55¢ is now worth about 35¢.
         let result = assess(position(-10, paid: 0.55, market(bid: 0.64, ask: 0.66)))
         XCTAssertEqual(result.marketChance!, 0.35, accuracy: 1e-9)
-        XCTAssertEqual(result.sellNow!, 0.34 - 0.016, accuracy: 1e-9)
+        XCTAssertEqual(result.sellNow!, 0.34 - 0.01571, accuracy: 1e-9)
         XCTAssertEqual(result.verdict, .bad)
     }
 
@@ -173,23 +179,33 @@ final class AnalyzerTests: XCTestCase {
     func testRecordTotalsAndClosedEarlyBets() {
         let settled = bets("KXA", 10, wins: 6, price: 0.5) + [
             Settlement(ticker: "KXA-99-A", eventTicker: "KXA-99", yesCount: 5, noCount: 5, yesCost: 2, noCost: 2, revenue: 0),
+            Settlement(ticker: "KXA-98-A", eventTicker: "KXA-98", revenue: 0),
+            Settlement(ticker: "KXA-97-A", eventTicker: "KXA-97", yesCount: 5, yesCost: 9, revenue: 5),
         ]
         let record = TrackRecord(settlements: settled)
         XCTAssertEqual(record.overall.bets, 10)
         XCTAssertEqual(record.overall.wins, 6)
         XCTAssertEqual(record.overall.profit, 60 - 50 - 1, accuracy: 1e-9)
-        XCTAssertEqual(record.closedEarly, 1)
+        XCTAssertEqual(record.closedEarly, 3)
         XCTAssertEqual(record.priceLines.map(\.id), ["50–70¢"])
     }
 
-    // MARK: Fees and formatting
+    // MARK: Naming, fees and formatting
+
+    func testEventTitleWinsOverAVagueMarketTitle() {
+        let m = Market(ticker: "KXA-1-T", eventTicker: "KXA-1", title: "Game ends in a tie", yesBid: 0.1, yesAsk: 0.2)
+        let kind = Trade.Kind.position(Position(ticker: m.ticker, signedCount: 1, cost: 0.1))
+        let event = Event(ticker: "KXA-1", seriesTicker: "KXA", title: "New England vs New York J: Tie")
+        XCTAssertEqual(Trade(kind: kind, market: m, event: event).title, "New England vs New York J: Tie")
+        XCTAssertEqual(Trade(kind: kind, market: m).title, "Game ends in a tie")
+    }
 
     func testFees() {
         XCTAssertEqual(FeeSchedule.standard.taker(price: 0.5, count: 100), 1.75, accuracy: 1e-9)
-        XCTAssertEqual(FeeSchedule.standard.taker(price: 0.5, count: 1), 0.02, accuracy: 1e-9)
+        XCTAssertEqual(FeeSchedule.standard.taker(price: 0.5, count: 1), 0.0175, accuracy: 1e-9)
         XCTAssertEqual(FeeSchedule.standard.maker(price: 0.5, count: 100), 0)
         let withMaker = FeeSchedule(type: "quadratic_with_maker_fees", multiplier: 2)
-        XCTAssertEqual(withMaker.maker(price: 0.5, count: 100), 0.88, accuracy: 1e-9)
+        XCTAssertEqual(withMaker.maker(price: 0.5, count: 100), 0.875, accuracy: 1e-9)
     }
 
     func testFormatting() {

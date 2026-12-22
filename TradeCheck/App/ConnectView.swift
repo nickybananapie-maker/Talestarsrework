@@ -19,9 +19,9 @@ struct ConnectView: View {
                     Button("Try a sample account") { model.useSample() }
                 }
                 Section {
-                    Text("1. On kalshi.com, open your account settings and find API Keys.")
+                    Text("1. Open [your Kalshi profile settings](https://kalshi.com/account/profile) and find API Keys.")
                     Text("2. Create a key. Give it read access, plus trading access if you want to remove trades from here.")
-                    Text("3. Save the private key file to this device and copy the key ID.")
+                    Text("3. Keep the key file it downloads and copy the key ID. Kalshi shows them only once.")
                 } header: {
                     Text("Get a key")
                 }

@@ -35,7 +35,7 @@ public struct FeeSchedule: Sendable, Equatable {
     private func fee(rate: Double, price: Double, count: Double) -> Double {
         guard count > 0, price > 0, price < 1 else { return 0 }
         let raw = rate * multiplier * count * price * (1 - price)
-        // Rounded up to the cent, so the estimate errs on the expensive side.
-        return (raw * 100 - 1e-9).rounded(.up) / 100
+        // Accounts opened directly with Kalshi are charged to the hundredth of a cent, rounded up.
+        return (raw * 10_000 - 1e-9).rounded(.up) / 10_000
     }
 }

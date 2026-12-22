@@ -20,10 +20,11 @@ With a free Apple ID, apps stop opening after 7 days until you install them agai
 
 ## Connect it
 
-1. On kalshi.com, open your account settings and find **API Keys**.
+1. Open your [Kalshi profile settings](https://kalshi.com/account/profile) and find **API Keys**.
 2. Create a key. Read access is enough to see verdicts. Add trading access only
    if you want to remove trades from the app.
-3. Save the private key file to your device, copy the key ID, and enter both in the app.
+3. Keep the key file it downloads and copy the key ID, then enter both in the app.
+   Kalshi shows them only once. Either key type works.
 
 The key is stored in the device's Keychain. Never put it in this repo, which is public.
 

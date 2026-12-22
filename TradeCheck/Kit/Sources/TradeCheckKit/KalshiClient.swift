@@ -196,9 +196,10 @@ public struct KalshiClient: Sendable {
             do {
                 let data = try await send(try request("GET", path, query, body: nil))
                 do { return try JSONDecoder().decode(T.self, from: data) } catch { throw KalshiError.unreadable }
-            } catch KalshiError.busy where attempt < 3 {
+            } catch let limit as RateLimited {
                 attempt += 1
-                try await Task.sleep(nanoseconds: UInt64(attempt) * 700_000_000)
+                guard attempt <= 5 else { throw KalshiError.busy }
+                try await Task.sleep(nanoseconds: UInt64(limit.wait * 1_000_000_000))
             }
         }
     }
@@ -208,6 +209,8 @@ public struct KalshiClient: Sendable {
         let request = try request(method, path, query, body: body)
         do {
             return try await send(request)
+        } catch is RateLimited {
+            throw KalshiError.busy
         } catch let error as KalshiError {
             if case .server(let status, _) = error, status >= 500 { throw KalshiError.unconfirmed }
             throw error
@@ -239,7 +242,10 @@ public struct KalshiClient: Sendable {
         case 200..<300: return data
         case 401: throw KalshiError.badKey
         case 403: throw KalshiError.notAllowed
-        case 429: throw KalshiError.busy
+        case 429:
+            // Kalshi says how many seconds until the request would fit.
+            let reset = response.value(forHTTPHeaderField: "X-RateLimit-Reset").flatMap(Double.init) ?? 1
+            throw RateLimited(wait: min(max(reset, 0.1), 5) + Double.random(in: 0...0.2))
         default: throw KalshiError.server(status: response.statusCode, message: Self.message(in: data))
         }
     }
@@ -253,6 +259,10 @@ public struct KalshiClient: Sendable {
     private static func batches(_ items: [String], of size: Int) -> [[String]] {
         stride(from: 0, to: items.count, by: size).map { Array(items[$0..<min($0 + size, items.count)]) }
     }
+}
+
+private struct RateLimited: Error {
+    let wait: Double
 }
 
 private protocol CursorPage {
