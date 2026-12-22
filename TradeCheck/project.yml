@@ -1,0 +1,40 @@
+name: TradeCheck
+options:
+  bundleIdPrefix: com.tradecheck
+  deploymentTarget:
+    iOS: "16.0"
+packages:
+  TradeCheckKit:
+    path: Kit
+targets:
+  TradeCheck:
+    type: application
+    platform: iOS
+    sources: [App]
+    dependencies:
+      - package: TradeCheckKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.tradecheck.app
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: TradeCheck
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        ITSAppUsesNonExemptEncryption: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
