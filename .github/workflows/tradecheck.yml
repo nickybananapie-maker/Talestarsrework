@@ -17,20 +17,27 @@ defaults:
     working-directory: TradeCheck
 
 jobs:
-  test:
+  # One job, because GitHub's Macs are scarce and each job has to wait for its own.
+  # The installable app comes before the screenshots, so it's saved first.
+  build:
     runs-on: macos-15
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - run: swift test --package-path Kit
-
-  screenshots:
-    runs-on: macos-15
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
       - run: which xcodegen || brew install xcodegen
       - run: xcodegen generate
+      - name: Build an unsigned app
+        run: |
+          xcodebuild build -project TradeCheck.xcodeproj -scheme TradeCheck -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet
+          mkdir -p build/Payload
+          cp -R build/Build/Products/Release-iphoneos/TradeCheck.app build/Payload/
+          cd build && zip -qry TradeCheck.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TradeCheck-ipa
+          path: TradeCheck/build/TradeCheck.ipa
       - name: Build for the simulator
         run: |
           xcodebuild build -project TradeCheck.xcodeproj -scheme TradeCheck -configuration Debug \
@@ -60,22 +67,3 @@ jobs:
         with:
           name: TradeCheck-screenshots
           path: TradeCheck/build/screenshots
-
-  ipa:
-    runs-on: macos-15
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - run: which xcodegen || brew install xcodegen
-      - run: xcodegen generate
-      - name: Build an unsigned app
-        run: |
-          xcodebuild build -project TradeCheck.xcodeproj -scheme TradeCheck -configuration Release \
-            -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet
-          mkdir -p build/Payload
-          cp -R build/Build/Products/Release-iphoneos/TradeCheck.app build/Payload/
-          cd build && zip -qry TradeCheck.ipa Payload
-      - uses: actions/upload-artifact@v4
-        with:
-          name: TradeCheck-ipa
-          path: TradeCheck/build/TradeCheck.ipa
